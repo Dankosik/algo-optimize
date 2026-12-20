@@ -1,6 +1,5 @@
 interface:
   display_name: "Algo Optimize"
   short_description: "Audit and optimize algorithms safely"
-  default_prompt: "Use $algo-optimize on this function, module, or diff to audit algorithmic complexity and data representations, then optimize safely with a tight baseline loop, equivalence oracle, and scaling proof (audit first if broad)."
 policy:
   allow_implicit_invocation: false

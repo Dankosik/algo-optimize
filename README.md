@@ -1,40 +1,37 @@
 # algo-optimize
 
-A language-agnostic, user-invoked skill for auditing and surgically optimizing algorithms, computational complexity, data representations, and worst-case cliffs while preserving external contracts and proving behavioral equivalence and scaling.
+A language-agnostic, user-invoked skill for auditing and surgically optimizing in-memory algorithms, data representations, and worst-case cliffs while preserving external contracts and proving equivalence and scaling.
 
-**Added complexity and auxiliary state bear the burden of proof; rewrites bear the burden of equivalence. "Already optimal or non-algorithmic: no changes needed" is a first-class outcome.**
+Added complexity bears the burden of proof; rewrites bear the burden of equivalence. **"Already optimal or non-algorithmic: no changes needed"** (`Keep As-Is`) is a first-class outcome.
 
 ## Why this exists
 
-AI coding agents fail in two opposite directions when asked to "optimize performance":
+AI coding agents usually fail at performance optimization in two opposite ways:
 
-1. **Micro-tweak tunnel vision & static guessing:** Agents either speculate about cache locality and tune inner loops before measuring a real baseline, or replace zero-allocation flat scans on tiny bounded `N` with allocating hash maps and bolt caches onto I/O-bound paths where Amdahl's Law makes CPU work irrelevant.
-2. **Silent contract breakage & verification theater:** Pushing for speed breaks insertion and tie-breaking order, introduces floating-point sliding-window cancellation or `NaN` poisoning, mutates caller-owned inputs, forces eager evaluation over lazy early-exit streams, breaks Unicode collation, or swaps safe structures for HashDoS-vulnerable ones, while debug-mode or tautological benchmarks hide regressions.
+1. **Speculative over-engineering:** replacing zero-allocation flat scans on tiny inputs with allocating hash maps, guessing cache locality by eye without measurements, or bolting caches onto I/O-bound paths where Amdahl's Law makes CPU work irrelevant.
+2. **Silent contract breakage & benchmark theater:** speeding up a hot path while quietly breaking tie-breaking order, floating-point cancellation, caller-owned aliasing, lazy early-exit semantics, Unicode collation, or HashDoS safety, backed by debug-mode or tautological benchmarks.
 
-`algo-optimize` closes both gaps with progressive disclosure across four compact, self-contained Markdown files (zero scripts, zero dependencies):
+`algo-optimize` prevents both by treating a **tight loop** (one deterministic release-mode command at the caller **seam** that checks differential equivalence against an unmodified **oracle**, goes **red** on a forced failure, and measures real scaling and peak memory) as a hard gate before any production edit, and by closing Surgical work with two parallel, context-isolated audit passes so speedup headlines cannot mask contract breaks.
 
-- **Amdahl, repo-context & Facts-vs-Decisions gate:** Reads `GLOSSARY.md`, relevant ADRs, existing benchmarks, and `git log` hot spots first; filters off-critical-path I/O/lock bottlenecks; recovers `N`-regime and lifecycle cost (`T_build + Q·T_query + U·T_update`) facts from code; and asks only genuine human **decisions** in one numbered frontier round (recommend-first, `"yes"` accepts).
-- **Tight baseline loop FIRST (Surgical mode):** Before choosing an implementation or editing production code, builds and runs one deterministic, release-mode command at the real caller **seam** (unmodified differential oracle + frozen `N`-regime median/tail latency and peak RAM/allocs) and proves it is **red-capable** via a forced-mutation/cliff check.
-- **Parallel fresh-context Design It Twice & hardware layout reference:** Discloses [`LAYOUTS.md`](LAYOUTS.md) for data-oriented layout/algorithm families (paired with Stay Flat twins) and [`DESIGN-IT-TWICE.md`](DESIGN-IT-TWICE.md) for orthogonal parallel subagents on non-trivial hot paths, preventing single-hypothesis anchoring.
-- **Seven Optimization Hazards & two-axis foreground diff audit:** Screens every rewrite for ordering/effects, numerics/bounds, exactness, memory ceilings, aliasing/identity, laziness/collation, and adversarial cliffs; atomically removes temporary scaffolding while preserving durable tests and reproducible benchmark evidence; and dispatches a foreground fresh-context subagent (without author rationale) across two un-merged axes: **Contract & Hazards** and **Evidence & Seam Integrity**.
+## When to reach for it
 
-## Pair with `grounded-agents`
+You invoke this skill explicitly (`/algo-optimize`); the agent will not load or fire it on its own (`disable-model-invocation: true` in `SKILL.md` and `policy.allow_implicit_invocation: false` in `agents/openai.yaml`), so it adds zero context load to everyday coding turns.
 
-- **[grounded-agents](https://github.com/Dankosik/grounded-agents)** is an always-on ~340-word `AGENTS.md` floor that prevents speculative optimization and unmeasured complexity *during normal feature and bug-fix work*.
-- **`algo-optimize`** is its explicit, user-invoked algorithmic counterpart: you call it deliberately when you want to audit a function, module, or diff for algorithmic/data-representation bottlenecks and safely transform it with empirical proof.
+| Your situation | Where to go |
+| --- | --- |
+| Audit or optimize an in-memory algorithm, container, layout, or worst-case **cliff** | `/algo-optimize` |
+| I/O latency, DB waits, SQL query plans, lock contention, or GC tuning | Profiler / DB query-plan tools (`algo-optimize` exits to `Keep As-Is` at Pre-Gate) |
+| Tangled or shallow module architecture with no clear **seam** | Architecture refactor first (`algo-optimize` flags a missing seam rather than faking a benchmark) |
+| A specific broken behavior or timing regression with a known symptom | A bug/regression diagnosis workflow |
+| Preventing speculative maps/caches during routine feature work | [`grounded-agents`](https://github.com/Dankosik/grounded-agents) (always-on `AGENTS.md` floor; optional) |
 
-`algo-optimize` is fully self-contained and works standalone without `grounded-agents`.
+## Core ideas
 
-## Invocation & default modes
-
-`algo-optimize` is **user-invoked by design** (`disable-model-invocation: true` in `SKILL.md` and `policy.allow_implicit_invocation: false` in `agents/openai.yaml`). It adds zero tokens to routine coding turns on supporting harnesses (Claude Code, Codex, Antigravity) and never triggers unsolicited rewrites on generic I/O or SQL performance prompts.
-
-It uses progressive disclosure so branch files load only when needed:
-
-- **Audit (read-only):** read-only requests (`audit`, `inspect`, `review`, `analyze`, `plan`) leave the working tree untouched and stop at the Audit report without loading `SURGICAL.md` or inventing timings.
-- **Surgical:** narrow targets (function, module, PR, focused hot path) with edit intent and runnable tests/toolchain clear Pre-Gate and Step A, then load [`SURGICAL.md`](SURGICAL.md) immediately to measure a tight baseline loop before choosing or editing an implementation.
-- **Broad or unrunnable:** subsystems, repositories, or targets without a runnable environment scope to hot spots (`git log` / high-frequency call sites), run Audit first with one **Top Recommendation**, and confirm the slice before Surgical mode.
-- **Proposal-only boundaries:** public API/signature/wire changes, relaxing ordering/determinism/IEEE-754/exactness, adding dependencies, or material peak-RAM growth / space-class jumps are surfaced as `Tradeoff (Proposal)` (with one-way vs two-way door and blast radius) rather than applied unilaterally.
+- **Facts vs Decisions before design:** The agent recovers `N`-regime, op mix (`Q`, `U`), **lifecycle cost** (`T_build + Q·T_query + U·T_update`), ADRs, and existing benchmarks directly from the repo, and only asks you for genuine product or trust-boundary decisions in numbered, recommend-first rounds.
+- **Stay flat as the default baseline:** Every proposed structure must beat a zero-allocation flat or stdlib baseline on real `N`, or close a domain-reachable **cliff** without regressing typical `N`.
+- **Tight baseline loop first (Surgical mode):** No design comparison or production edit happens until one release-mode command at the caller **seam** has run, proven it goes **red** on a forced mutation, and printed baseline scaling and peak RAM/allocations.
+- **Parallel Design It Twice & hardware layouts:** On non-trivial trade-offs, orthogonal fresh-context subagents compete (*Stay flat / data-oriented*, *Algorithmic reduction*, *Minimal stdlib + worst-case safe*) grounded in real baseline numbers.
+- **Two-axis isolated diff audit:** After atomic cleanup of temporary scaffolding, two parallel fresh-context subagents review the diff independently: **Contract & Hazards** (blind to benchmark speedup numbers) and **Evidence & Seam Integrity** (checking benchmark and test honesty).
 
 ## Quick start
 
@@ -64,24 +61,30 @@ Invoke explicitly on a function, module, or diff:
 Use algo-optimize to check whether this matcher has hidden quadratic or adversarial cliffs before we change anything.
 ```
 
-## What's inside
+## Common questions
 
-- [SKILL.md](SKILL.md): Core process, 5-term vocabulary, modes and Proposal-only boundaries, Pre-Gate + Steps A–D, 4 Anti-Patterns (`The tell:`), 7 Optimization Hazards, and compact Report contract.
-- [SURGICAL.md](SURGICAL.md): Disclosed Surgical protocol covering Phase 1 tight release-mode baseline loop + forced-mutation red check at the caller seam, Phase 2 one-theme-per-pass differential equivalence and frozen-point scaling, Phase 3 atomic cleanup and durable evidence, and Phase 4 foreground two-axis fresh-context diff audit.
-- [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md): Disclosed parallel fresh-context subagent pattern with three orthogonal constraints (Stay flat, Algorithmic reduction, Minimal stdlib + worst-case safe) for non-trivial competing families.
-- [LAYOUTS.md](LAYOUTS.md): Disclosed hardware-aware algorithms and memory-layout catalog (Hidden Asymptotics, Operation-Profile Mismatch, Cache & Memory Layout, Materialization & Churn), each paired with its Stay Flat counterweight.
-- [agents/openai.yaml](agents/openai.yaml): Codex/OpenAI agent descriptor pinning `allow_implicit_invocation: false`.
+**Will it edit my code without asking?**
+Read-only requests, bare file paths without explicit edit intent, and broad subsystem/repo scopes run in **Audit** mode and leave the working tree untouched. Even in **Surgical** mode, any contract shift (API/signature changes, relaxing ordering/determinism/precision/exactness, adding dependencies, major RAM jumps, or extracting a missing seam) stops as a proposal for your approval.
+
+**What if my repo has no benchmark suite?**
+In Surgical mode, the skill builds a temporary release-mode driver at the caller seam (via the test runner or a minimal CLI harness) and cleans it up atomically at the end while retaining durable regression and cliff tests. If release builds or measurements cannot run reliably, it stops in Phase 1 and downgrades to a static Audit report instead of guessing.
+
+**What if the algorithm is buried inside an HTTP handler or I/O loop?**
+If no clean seam isolates the algorithmic work without mocking away real behavior, the skill refuses to build benchmark theater: it reports the missing seam as the finding and proposes extracting the seam first.
+
+**Why doesn't it trigger automatically?**
+Generic "make this faster" prompts usually point to I/O, SQL, or caching rather than in-memory algorithms. Keeping `algo-optimize` user-invoked costs zero context tokens on routine turns and ensures surgical rewrites happen only when you choose them.
 
 ## It's working if
 
-- `Keep As-Is` exits cleanly on tiny-`N` (`≤ 16–32`) or I/O-masked paths without loading `SURGICAL.md` or suggesting speculative maps/caches.
-- In Surgical sessions, one deterministic release-mode baseline command (oracle + frozen `N`-regime timings/allocs + red check) runs **before** the first production edit.
-- The agent looks up caller `N`, validators, ADRs, and existing benchmarks itself and only interrupts for genuine user decisions in one numbered recommend-first round.
-- If you inject a subtle tie-breaking bug or remove anti-DCE from the benchmark, the foreground two-axis diff auditor catches it without being distracted by headline speedup numbers.
+- On an I/O-bound or tiny-input path, it exits cleanly with `Keep As-Is` and names the real bottleneck instead of suggesting a map or cache.
+- It cites exact `file:line` call sites, validators, and ADRs for input sizes and invariants instead of asking you facts already in the codebase.
+- Before the first edit to production code, you see one deterministic release-mode command, proof that a forced mutation makes the oracle fail, and a printed baseline table.
+- If a rewrite introduces a subtle tie-breaking bug or drops anti-DCE from the benchmark, the diff audit flags it under the matching axis without being distracted by headline speedup numbers.
 
 ## Credits and inspiration
 
-Built with the [intent-first-instructions](https://github.com/Dankosik/intent-first-instructions) and [mattpocock/skills](https://github.com/mattpocock/skills) (`writing-for-agents`, `diagnosing-bugs`, `codebase-design`, `grilling`, `tdd`, `code-review`) craft. Draws on Sergey Slotin's *Algorithms for Modern Hardware*, Jon Bentley's *Programming Pearls*, Steven Skiena's *The Algorithm Design Manual*, Richard Fabian's *Data-Oriented Design*, and empirical LLM performance-engineering findings from AlgoTune, SWE-Perf, PIE, EffiBench-X, and PerfCodeGen.
+Built with the [intent-first-instructions](https://github.com/Dankosik/intent-first-instructions) and [mattpocock/skills](https://github.com/mattpocock/skills) (`writing-for-agents`, `diagnosing-bugs`, `codebase-design`, `grilling`, `tdd`, `code-review`, `implement-spec`) craft. Draws on Sergey Slotin's *Algorithms for Modern Hardware*, Jon Bentley's *Programming Pearls*, Steven Skiena's *The Algorithm Design Manual*, and Richard Fabian's *Data-Oriented Design*.
 
 ## License
 
