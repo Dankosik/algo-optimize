@@ -1,28 +1,20 @@
 # Design It Twice
 
-Loaded when competing algorithmic or data-representation families trade off (**stay flat** vs index, time vs RAM, worst-case safety vs average speed, or no single stdlib primitive wins cleanly). Parallel fresh-context subagents prevent single-hypothesis anchoring and strawman alternatives.
+Name the unresolved trade-off. If one measurement would settle it, return to the calling mode with that experiment. Otherwise, seek independent designs under the competing constraints.
 
-## 1. Assemble the technical brief
+## Compare under competing constraints
 
-Prepare one compact fact-only brief containing:
+When independent agents are available and permitted, start them in parallel with fresh contexts. Assign each a distinct constraint relevant to this decision. Otherwise compare in-session and disclose the limitation.
 
-- Target file paths and caller **seam** (context pointers so subagents read source directly)
-- Contract Snapshot (or observable invariants) and confirmed `N`-regime
-- Phase 1 baseline timings and peak RAM/allocations (when in Surgical mode)
-- Relevant `GLOSSARY.md` terms, ADRs, and [`SKILL.md`](SKILL.md)'s core terms (**stay flat**, **lifecycle cost**, **seam**, **cliff**)
-- The [`HAZARDS.md`](HAZARDS.md) table pasted verbatim (fresh subagents may not have access to this skill folder)
-- Guardrail: *"Perform this directly; do not invoke `algo-optimize` or spawn subagents."*
+Give each designer the same facts. Include the caller **seam**, source paths, contracts, relevant ADRs, workload, limits and available measurements. Supply [HAZARDS.md](HAZARDS.md) by path or inline if inaccessible. Request read-only sketches without invoking this skill or delegating further.
 
-## 2. Spawn parallel fresh-context subagents
+Possible constraints include keeping allocations flat, reducing total work over the session or bounding worst-case cost. For each proposal, identify the mechanism, lifecycle and space costs, active hazards and conditions where it loses.
 
-Spawn 2–3 subagents in parallel **in the foreground**, each with a **fresh context window** and an orthogonal constraint:
+## Decide what the evidence supports
 
-- **Agent 1 (Stay flat / data-oriented)**: minimize allocations, maximize contiguous memory layout, cache locality, and small-`N` speed.
-- **Agent 2 (Algorithmic reduction)**: improve asymptotic class, running invariants, or batched/offline **lifecycle cost**.
-- **Agent 3 (Minimal stdlib + worst-case safe)**: minimize code and surface area with stdlib/installed primitives while closing domain-reachable **cliffs**.
+Compare against the same baseline. Explain which constraints eliminate alternatives and which trade-offs remain open.
 
-Each subagent returns: concrete sketch at the caller **seam**, time/**lifecycle cost**/space profile, active rows from [`HAZARDS.md`](HAZARDS.md), and where the design wins or loses.
+- **Audit** recommends what to check first. When a missing measurement could change the choice, state which result would favor each viable design.
+- **Surgical** selects a candidate to test against the frozen baseline. Only a verified pass can replace the original.
 
-## 3. Compare and pick one winner
-
-Compare designs against the confirmed `N`-regime, baseline numbers (if measured), **lifecycle cost**, and [`SKILL.md`](SKILL.md)'s simplicity bar. Give one opinionated recommendation (or hybrid) explaining why rejected options lost, then return to hazard screening and execution.
+Return to the calling mode for hazard screening and verification.
