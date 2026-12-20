@@ -47,6 +47,6 @@ After Steps 3–4 pass, dispatch a subagent with a **fresh context window** to a
 
 Subagent brief: *"Audit every changed branch, ordering/tie-breaking rule, numerical/index bound, memory cap, aliasing/immutability/identity boundary, laziness/collation assumption, and adversarial edge case against the seven Optimization Hazards. Verify durable tests check real observable equivalence and cliffs rather than weakened assertions or tautologies. Flag every unexplained risk or test gap with `file:line` evidence."*
 
-Fix any flagged issue and re-run Steps 3–4. *(If subagents are unavailable, run the same hazard-by-hazard audit directly and disclose it in the report.)*
+Fix flagged contract or hazard issues, re-run Steps 3–4, and re-audit at most once for non-trivial fixes; if unresolved issues persist, stop, revert unverified edits, and report under **Verification & Unverified** rather than looping. *(If subagents are unavailable, run the same hazard-by-hazard audit directly and disclose it in the report.)*
 
 Present the 5-block report from [`SKILL.md`](SKILL.md) with mode `Applied` (omitting Top Recommendation), filling measured scaling time and peak memory/allocations, atomic cleanup and retained durable tests, baseline/final checks, diff-audit verdict, and unverified gaps.
